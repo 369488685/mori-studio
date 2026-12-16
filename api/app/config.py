@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     mori_storage: Path = ROOT / ".local" / "data"
     mori_origin: str = ""
     mori_buffer_runs: bool = False
+    mori_demo_password: str = ""
     mori_web: Path = ROOT / "web" / "dist"
     mori_esbuild: str = str(ROOT / "web/node_modules/.bin/esbuild")
 

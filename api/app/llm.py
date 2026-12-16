@@ -1,3 +1,4 @@
+import asyncio
 import json
 import re
 from threading import BoundedSemaphore
@@ -13,6 +14,10 @@ from .db import DailyRequests, Run, engine, now
 
 
 class ModelError(Exception):
+    pass
+
+
+class ModelInterrupted(ModelError):
     pass
 
 
@@ -56,6 +61,13 @@ async def ask(system: str, user: str, *, limit=5500, progress=None) -> dict:
         raise ModelError("模型在忙，请稍后重试。")
     try:
         reserve()
+        try:
+            return await ask_provider(system, user, limit=limit, progress=progress)
+        except ModelInterrupted:
+            # No output is applied while the model is streaming. Retrying an
+            # interrupted response is safe, but it can use another paid request.
+            await asyncio.sleep(0.8)
+            reserve()
         return await ask_provider(system, user, limit=limit, progress=progress)
     finally:
         slots.release()
@@ -81,7 +93,8 @@ async def ask_provider(system: str, user: str, *, limit=5500, progress=None) -> 
                 "POST", url, json=params, headers={"Authorization": "Bearer " + s.llm_api_key}
             ) as r:
                 if r.status_code >= 400:
-                    raise ModelError(
+                    failure = ModelInterrupted if r.status_code in (502, 503, 504) else ModelError
+                    raise failure(
                         "模型服务暂时不可用（HTTP %d）。可切换本地创作或稍后重试。" % r.status_code
                     )
                 if "event-stream" in r.headers.get("content-type", ""):
@@ -96,7 +109,15 @@ async def ask_provider(system: str, user: str, *, limit=5500, progress=None) -> 
                             continue
                         chunk = json.loads(raw)
                         if chunk.get("error") or chunk.get("type") in ("error", "response.failed"):
-                            raise ModelError("模型提前中断了生成。请稍后重试。")
+                            failure = chunk.get("error") or (chunk.get("response") or {}).get("error")
+                            code = failure.get("code") if isinstance(failure, dict) else None
+                            error = (
+                                ModelError
+                                if code
+                                in ("insufficient_quota", "invalid_api_key", "invalid_request_error")
+                                else ModelInterrupted
+                            )
+                            raise error("模型提前中断了生成。请稍后重试。")
                         if responses:
                             if chunk.get("type") == "response.output_text.delta":
                                 text += chunk.get("delta", "")
@@ -124,6 +145,8 @@ async def ask_provider(system: str, user: str, *, limit=5500, progress=None) -> 
         return obj
     except httpx.TimeoutException:
         raise ModelError("模型响应超时。原版本已保留，可以缩小需求范围后重试。") from None
+    except (httpx.NetworkError, httpx.RemoteProtocolError):
+        raise ModelInterrupted("模型连接中断。请稍后重试。") from None
     except httpx.HTTPError:
         raise ModelError("模型连接失败，请检查网络或切换到本地创作。") from None
     except (ValueError, TypeError, KeyError, IndexError, AttributeError):

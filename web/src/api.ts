@@ -37,6 +37,36 @@ export const upload = async (id: string, file: File) => {
   form.append('file', file)
   return request<import('./types').Doc>(pathFor(id) + '/docs', { method: 'POST', body: form })
 }
+
+type RunProgress = { id: string; signals: Signal[] }
+
+async function pollRun(
+  path: string,
+  initial: RunProgress,
+  signal: AbortSignal,
+  receive: (event: Signal) => void,
+) {
+  const status = path + '/runs/' + initial.id
+  const seen = new Map<string, string>()
+  let progress = initial
+  for (;;) {
+    signal.throwIfAborted()
+    for (const event of progress.signals) {
+      if (event.type === 'error') throw new Error(event.message)
+      const key = event.type === 'step' ? 'step:' + event.key : event.type
+      const value = JSON.stringify(event)
+      if (seen.get(key) !== value) {
+        seen.set(key, value)
+        receive(event)
+      }
+      if (event.type === 'done' || event.type === 'plan') return
+    }
+    await new Promise(resolve => setTimeout(resolve, 1500))
+    signal.throwIfAborted()
+    progress = await request<RunProgress>(status, { signal, headers: { Prefer: 'respond-async' } })
+  }
+}
+
 export async function run(
   id: string,
   base: number,
@@ -53,9 +83,16 @@ export async function run(
   const r = await request<Response>(path, {
     method: follow ? 'GET' : 'POST',
     signal,
-    headers: new Headers({ 'Content-Type': 'application/json', Accept: 'text/event-stream' }),
+    headers: new Headers({
+      'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
+      Prefer: 'respond-async',
+    }),
     body: follow ? undefined : JSON.stringify({ ...task, base }),
   })
+  if (r.headers.get('Content-Type')?.includes('application/json')) {
+    return pollRun(pathFor(id), await r.json(), signal, receive)
+  }
   const reader = r.body!.pipeThrough(new TextDecoderStream()).getReader()
   let buf = '',
     finished = false

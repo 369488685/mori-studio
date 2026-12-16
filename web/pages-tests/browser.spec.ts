@@ -40,6 +40,14 @@ test('replay compiles two saved versions and keeps the cart', async ({ page }) =
   await btn(page, '比较源码').click()
   await expect(page.locator('.file-diffs')).toContainText('subtotal')
 })
+test('unsupported 2048 requests do not create an unrelated app', async ({ page }) => {
+  await page.goto('./')
+  await page.getByLabel('描述你的想法').fill('生成 2048 小游戏，方向键合并数字，统计分数。')
+  await btn(page, '生成应用').click()
+  await expect(page.getByText('2048 需要接入真实 Agent。可在完整版中选择模型后生成。')).toBeVisible()
+  await expect(page.locator('iframe[title="应用预览"]')).toHaveCount(0)
+  await expect(page.getByText('已保存 · v1', { exact: true })).toHaveCount(0)
+})
 test('versioned revisions, pricing changes and restoring an older design', async ({ page }) => {
   await page.goto('./')
   await page

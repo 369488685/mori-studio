@@ -50,10 +50,17 @@ def build():
     subprocess.run(["npm", "run", "build:pages"], cwd=WEB, check=True)
     dist = ROOT / ".local/pages/mori-studio"
     (dist / ".nojekyll").touch()
-    for path in dist.rglob("*"):
-        if path.is_symlink():
-            raise ValueError("Unexpected symlink")
-        if path.is_file():
+    for folder, directories, files in dist.walk():
+        if folder == dist and ".git" in directories:
+            # Vite preserves repository metadata when rebuilding a Pages checkout.
+            directories.remove(".git")
+        for name in directories:
+            if (folder / name).is_symlink():
+                raise ValueError("Unexpected symlink")
+        for name in files:
+            path = folder / name
+            if path.is_symlink():
+                raise ValueError("Unexpected symlink")
             if path.name != ".nojekyll" and path.suffix not in {
                 ".css",
                 ".html",

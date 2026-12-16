@@ -1,8 +1,10 @@
+from base64 import b64encode
+from hmac import compare_digest
 from pathlib import Path
 from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 
@@ -28,8 +30,25 @@ app = FastAPI(
 
 @app.middleware("http")
 async def session(req: Request, call_next):
+    password = settings().mori_demo_password
+    if password and req.url.path != "/api/health":
+        authorization = req.headers.get("authorization", "")
+        scheme, _, token = authorization.partition(" ")
+        expected = b64encode(f"reviewer:{password}".encode())
+        if scheme.lower() != "basic" or not compare_digest(token.encode(), expected):
+            return PlainTextResponse(
+                "请使用面试演示账号和口令登录。",
+                status_code=401,
+                headers={
+                    "WWW-Authenticate": 'Basic realm="Mori Review", charset="UTF-8"',
+                    "Cache-Control": "no-store",
+                },
+            )
     if not req.url.path.startswith("/api/"):
-        return await call_next(req)
+        response = await call_next(req)
+        if password:
+            response.headers["Cache-Control"] = "private, no-store"
+        return response
     origin = req.headers.get("origin")
     if req.method not in ("GET", "HEAD", "OPTIONS"):
         if (

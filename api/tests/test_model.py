@@ -42,6 +42,32 @@ async def test_request_budget_limits_model_attempts_and_releases_slots(synthetic
 
 
 @pytest.mark.asyncio
+async def test_interrupted_stream_gets_one_budgeted_retry(synthetic, monkeypatch):
+    requests = 0
+
+    def respond(_):
+        nonlocal requests
+        requests += 1
+        if requests == 1:
+            return httpx.Response(
+                200,
+                headers={"content-type": "text/event-stream"},
+                text='data: {"error":{"code":"upstream_interrupted"}}\n\n',
+            )
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"ok":true}'}}]})
+
+    factory = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx, "AsyncClient", lambda **kwargs: factory(transport=httpx.MockTransport(respond), **kwargs)
+    )
+    monkeypatch.setattr(synthetic, "llm_protocol", "chat")
+    assert await llm.ask("测试", "测试") == {"ok": True}
+    assert requests == 2
+    with Session(engine) as db:
+        assert llm.usage(db)["requests"] == 2
+
+
+@pytest.mark.asyncio
 async def test_simultaneous_model_attempts(synthetic, monkeypatch):
     from threading import BoundedSemaphore
 

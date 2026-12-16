@@ -6,8 +6,8 @@ export type Attachment = Doc & { text: string }
 const types: [string, RegExp][] = [
   ['data', /看板|图表|数据分析|仪表盘|销售数据|可视化|csv|dashboard/i],
   ['coffee', /咖啡|点单|订单|餐厅|奶茶|coffee|菜单|甜品|烘焙|外卖|购物车|披萨|餐饮|饮品/i],
-  ['ledger', /账|消费|预算|支出|财务|花费|报表|统计|expense|收入/i],
-  ['game', /游戏|接住|接星|星星|game/i],
+  ['ledger', /账本|记账|账单|消费|预算|支出|财务|花费|收支|expense|收入/i],
+  ['game', /接住星星|接星星|接星游戏|接落下的星星|catch\s+(?:falling\s+)?stars/i],
   ['timer', /专注|计时|番茄|倒数|timer|钟表|pomodoro/i],
   ['portfolio', /摄影|作品|个人|博客|官网|介绍|网站|portfolio|主页|网页|画廊/i],
   ['tasks', /任务|待办|打卡|计划|目标|清单|todo|备忘|安排|读书/i],

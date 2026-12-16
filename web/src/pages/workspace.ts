@@ -113,6 +113,9 @@ export async function generate(
   const p = await get(id)
   if (p.current !== base) throw stale()
   if (task.cloud) throw Error('在线体验版仅支持浏览器本地创作。')
+  if (/(?:^|[^0-9])2048\s*(?:小游戏|游戏|棋盘|$)/.test(task.prompt.trim())) {
+    throw Error('2048 需要接入真实 Agent。可在完整版中选择模型后生成。')
+  }
   const kind = p.current ? p.cover : choose(task)
   const run = uid()
   const steps: Step[] = []

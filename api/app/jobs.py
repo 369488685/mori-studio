@@ -38,8 +38,12 @@ class Task(BaseModel):
     research: bool = False
 
 
+def encode(signal):
+    return "data: " + json.dumps(signal, ensure_ascii=False) + "\n\n"
+
+
 def packet(kind, **body):
-    return "data: " + json.dumps({"type": kind, **body}, ensure_ascii=False) + "\n\n"
+    return encode({"type": kind, **body})
 
 
 def stream_response(iterator):
@@ -82,7 +86,7 @@ class Job:
                     yield packet("step", **step)
             known = current
             if outcome:
-                yield outcome
+                yield encode(outcome)
                 return
             try:
                 await asyncio.wait_for(change.wait(), 12)
@@ -166,7 +170,9 @@ class Job:
                         db.commit()
             except Exception as exc:
                 logger.warning("Run journal save failed: %s", type(exc).__name__)
-            self.done = packet("error", message=failure) if failure else packet(status, **outcome)
+            self.done = (
+                {"type": "error", "message": failure} if failure else {"type": status, **outcome}
+            )
             self.changed.set()
             active.pop(self.pid, None)
 
@@ -198,20 +204,34 @@ def find_run(db, pid, rid):
     return row
 
 
-def subscribe(db, pid, rid):
+def subscribe(db, pid, rid, *, snapshot=False):
     current = active.get(pid)
     if current and current.id == rid:
+        if snapshot:
+            return progress(rid, current.steps.values(), current.done)
         return stream_response(current.events())
     row = find_run(db, pid, rid)
     ctx = row.context or {}
+    steps = ctx.get("steps", [])
+    if row.status in ("plan", "done"):
+        result = {"type": row.status, **ctx.get("outcome", {})}
+    else:
+        result = {"type": "error", "message": row.error or "任务已中断，请刷新版本。"}
+    if snapshot:
+        return progress(rid, steps, result)
 
     async def replay():
         yield packet("start", id=rid)
-        for step in ctx.get("steps", []):
+        for step in steps:
             yield packet("step", **step)
-        if row.status in ("plan", "done"):
-            yield packet(row.status, **ctx.get("outcome", {}))
-        else:
-            yield packet("error", message=row.error or "任务已中断，请刷新版本。")
+        yield encode(result)
 
     return stream_response(replay())
+
+
+def progress(rid, steps=(), result=None):
+    signals = [{"type": "start", "id": rid}]
+    signals.extend({"type": "step", **step} for step in steps)
+    if result:
+        signals.append(result)
+    return {"id": rid, "signals": signals}

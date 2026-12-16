@@ -190,3 +190,43 @@ def test_interview_uses_single_text_body_for_build_and_replay(client, monkeypatc
     replay = client.get(p + "/runs/" + got[0]["id"])
     assert replay.headers["content-type"].startswith("text/plain")
     assert packets(replay)[-1] == got[-1]
+
+
+def test_interview_agent_polling_requires_visitor_and_returns_existing_result(client, monkeypatch):
+    import time
+
+    from api.app.config import settings
+
+    monkeypatch.setattr(settings(), "mori_buffer_runs", True)
+    headers = {"Prefer": "respond-async"}
+    p = create(client)
+    opened = client.post(p + "/run", json={"base": 0, "prompt": "咖啡店点单"}, headers=headers)
+    assert opened.status_code == 200
+    started = opened.json()
+    rid = started["id"]
+    assert started["signals"] == [{"type": "start", "id": rid}]
+    path = p + "/runs/" + rid
+    with TestClient(app) as other:
+        assert other.get(path, headers=headers).status_code == 404
+    until = time.monotonic() + 5
+    while time.monotonic() < until:
+        signals = client.get(path, headers=headers).raise_for_status().json()["signals"]
+        if signals[-1]["type"] in ("done", "error"):
+            break
+        time.sleep(0.04)
+    assert signals[-1] == {"type": "done", "n": 1}
+    assert client.get(path, headers=headers).json()["signals"] == signals
+    assert client.get(p).json()["current"] == 1
+
+
+def test_review_password_covers_pages_and_api(client, monkeypatch):
+    from api.app.config import settings
+
+    monkeypatch.setattr(settings(), "mori_demo_password", "example-review-password")
+    assert client.get("/").status_code == 401
+    assert client.get("/api/status").status_code == 401
+    assert client.get("/api/health").status_code != 401
+    assert client.get("/api/status", auth=("reviewer", "wrong")).status_code == 401
+    result = client.get("/api/status", auth=("reviewer", "example-review-password"))
+    assert result.status_code == 200
+    assert result.headers["cache-control"] == "no-store"

@@ -353,8 +353,7 @@ export default function Studio({ id }: { id: string }) {
     close = () => open('')
   const failed = checks.some(c => c.ok === false),
     done = checks.filter(c => c.ok).length
-  const latestEngine = p.versions.find(v => ['local', '生成回放', status.model].includes(v.origin))?.origin
-  const startCloud = !!status.model && (task?.cloud ?? (!latestEngine || latestEngine === status.model))
+  const startCloud = !!status.model && (task?.cloud ?? true)
   return (
     <div
       className={

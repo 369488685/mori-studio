@@ -1,6 +1,7 @@
 import asyncio
+import re
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -14,7 +15,7 @@ from .db import (
     version,
 )
 from .dependencies import DB, Who, rate
-from .jobs import Job, Task, active, find_run, stream_response, subscribe
+from .jobs import Job, Task, active, find_run, progress, stream_response, subscribe
 from .llm import usage
 from .story import StoryPrompt, draft_story
 from .world import Interpret, interpret
@@ -82,7 +83,7 @@ async def author(pid: str, req: StoryPrompt, db: DB, who: Who):
 
 
 @router.post("/api/projects/{pid}/run")
-async def run(pid: str, info: Task, who: Who):
+async def run(pid: str, info: Task, who: Who, request: Request):
     if pid in active:
         raise HTTPException(409, "已有一个任务在运行")
     with Session(engine, expire_on_commit=False) as db:
@@ -94,6 +95,10 @@ async def run(pid: str, info: Task, who: Who):
         kind = (
             p.cover if p.current else (info.template if info.template in KITS else cover(info.prompt))
         )
+        if not info.cloud and re.search(
+            r"(?<![0-9])2048\s*(?:小游戏|游戏|棋盘|$)", info.prompt.strip()
+        ):
+            raise HTTPException(422, "2048 需要 Agent 生成，请在「生成方式」中选择已配置的模型。")
         if not info.cloud and kind not in KITS and not info.only_plan:
             raise HTTPException(
                 422,
@@ -116,14 +121,17 @@ async def run(pid: str, info: Task, who: Who):
     job = Job(pid, rid)
     active[pid] = job
     job.task = asyncio.create_task(job.work(info, who, kind, p.memory, docs, prev))
+    if settings().mori_buffer_runs and request.headers.get("prefer") == "respond-async":
+        return progress(rid)
     return stream_response(job.events())
 
 
 @router.get("/api/projects/{pid}/runs/{rid}")
-async def follow(pid: str, rid: str, who: Who):
+async def follow(pid: str, rid: str, who: Who, request: Request):
     with Session(engine, expire_on_commit=False) as db:
         project(db, pid, who, "app")
-        return subscribe(db, pid, rid)
+        snapshot = settings().mori_buffer_runs and request.headers.get("prefer") == "respond-async"
+        return subscribe(db, pid, rid, snapshot=snapshot)
 
 
 @router.post("/api/projects/{pid}/runs/{rid}/cancel")
