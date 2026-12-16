@@ -1,0 +1,58 @@
+:root {
+  --paper: #17122f;
+  --text: #fff;
+  --panel: #ffd45d;
+  --ac: #ffad38;
+}
+.shell {
+  max-width: 650px;
+}
+.sky {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  margin-top: 20px;
+  background: radial-gradient(ellipse at bottom, #8758c0, #252051);
+  height: 70vh;
+  border: 2px solid #ffffff20;
+  border-radius: 28px;
+  padding: 18px;
+}
+.sky:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#fff7 1px, transparent 2px) 0 0/55px 55px;
+  pointer-events: none;
+}
+.sky span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 40px;
+  color: #ffd757;
+  text-shadow: 0 0 20px #ffda47;
+}
+.basket {
+  position: absolute;
+  top: 87%;
+  width: 20%;
+  height: 7%;
+  background: var(--ac);
+  border-radius: 7px 7px 25px 25px;
+  border-top: 6px solid #fff4b3;
+  transform: translateX(-50%);
+}
+section {
+  position: absolute;
+  top: 30%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+}
+p {
+  margin: 14px auto 24px;
+}
+button {
+  color: #372060;
+  padding: 14px 27px;
+}

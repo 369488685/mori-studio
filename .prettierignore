@@ -1,0 +1,10 @@
+**/node_modules/
+**/dist/
+web/src/generated/
+web/package-lock.json
+api/app/examples/
+artifacts/
+.local/
+.cache/
+.venv/
+

@@ -1,0 +1,224 @@
+.db-modal {
+  width: min(790px, 95vw);
+  padding: 23px 26px;
+}
+.db-top,
+.db-top span,
+.db-tabs,
+.db-grid nav button,
+.db-actions,
+.db-apis h3,
+.db-field,
+.db-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.db-top {
+  color: #6c708b;
+  font-size: 13px;
+}
+.db-top span:nth-child(2) {
+  margin-left: 10px;
+}
+.db-top span:first-child {
+  color: #137b72;
+  font-weight: 700;
+}
+.db-modal .secondary,
+.db-modal .primary {
+  padding: 8px 13px;
+  font-size: 13px;
+}
+.db-tabs {
+  gap: 19px;
+  border-bottom: var(--stroke);
+  margin-top: 13px;
+}
+.db-tabs button {
+  padding: 10px 5px;
+  border-bottom: 2px solid transparent;
+  font-weight: 600;
+  font-size: 14px;
+  color: #75778f;
+}
+.db-tabs button[data-on='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.db-grid {
+  display: grid;
+  grid-template-columns: 156px minmax(0, 1fr);
+  border: var(--stroke);
+  border-radius: 15px;
+  overflow: hidden;
+  margin: 18px 0;
+  min-height: 235px;
+  max-height: 48dvh;
+}
+.db-grid nav {
+  border-right: var(--stroke);
+  padding: 9px;
+  background: #fafbfe;
+  overflow: auto;
+}
+.db-grid nav button {
+  padding: 11px 12px;
+  background: transparent;
+  color: #4e5372;
+  width: 100%;
+  justify-content: space-between;
+  font:
+    13px ui-monospace,
+    monospace;
+  border-radius: 9px;
+}
+.db-grid nav button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.db-grid nav button[data-on='true'] {
+  background: #edeaff;
+  color: #6142cd;
+}
+.db-details {
+  overflow: auto;
+  max-height: 48dvh;
+}
+.db-details table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+.db-details td,
+.db-details th {
+  white-space: pre-wrap;
+  padding: 13px 15px;
+  border-bottom: var(--stroke);
+  min-width: 62px;
+  max-width: 250px;
+  overflow-wrap: anywhere;
+}
+.db-details th {
+  position: sticky;
+  top: 0;
+  background: #f8f9fc;
+  font-family: ui-monospace, monospace;
+}
+.db-details td:first-child,
+.db-details th:first-child {
+  color: var(--soft);
+  width: 40px;
+  min-width: 0;
+}
+.db-details .hint {
+  padding: 20px;
+}
+.db-apis {
+  overflow: auto;
+  max-height: 53dvh;
+}
+.db-apis h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 18px 0 9px;
+}
+.db-apis code {
+  display: block;
+  background: #f3f5fa;
+  margin: 5px 0;
+  padding: 9px 12px;
+  overflow-wrap: anywhere;
+  color: #484680;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.db-field {
+  padding: 10px 0;
+  flex-wrap: wrap;
+  border-bottom: var(--stroke);
+  font-size: 13px;
+}
+.db-field b {
+  margin-right: auto;
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+.db-field span {
+  border-radius: 5px;
+  color: #447666;
+  background: #e8f6ed;
+  padding: 3px 7px;
+}
+.edit-data textarea {
+  height: min(350px, 38dvh);
+  font:
+    13px/1.65 ui-monospace,
+    monospace;
+  margin: 15px 0;
+  white-space: pre;
+  overflow: auto;
+}
+.db-actions,
+.db-confirm {
+  flex-wrap: wrap;
+}
+.db-error {
+  color: #b73e32;
+  background: #fff4ee;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.db-confirm {
+  background: #f6f5ff;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 15px 0 0;
+  font-size: 13px;
+}
+.db-confirm p {
+  flex: 1;
+  min-width: 185px;
+}
+@media (max-width: 570px) {
+  .db-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .db-grid nav {
+    display: flex;
+    flex-shrink: 0;
+    padding: 5px;
+  }
+  .db-grid nav button {
+    width: auto;
+  }
+  .db-top span:nth-child(2) {
+    display: none;
+  }
+  .db-tabs {
+    gap: 6px;
+    justify-content: space-around;
+  }
+  .db-tabs button {
+    font-size: 13px;
+  }
+  .db-modal {
+    padding: 17px;
+  }
+  .db-actions button {
+    padding: 8px 10px !important;
+  }
+  .db-actions .grow {
+    display: none;
+  }
+  .db-actions {
+    justify-content: space-between;
+  }
+  .db-grid nav button span {
+    white-space: nowrap;
+    overflow: visible;
+  }
+}

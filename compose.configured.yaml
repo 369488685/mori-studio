@@ -1,0 +1,5 @@
+# Opt-in integrations. Copy .env.example to .env.container and configure it separately.
+services:
+  studio:
+    env_file:
+      - .env.container

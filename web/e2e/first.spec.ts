@@ -1,0 +1,37 @@
+import { test, expect } from '@playwright/test'
+
+test('workspace, book and phone layouts', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', e => {
+    console.error('pageerror', e.stack)
+    errors.push(e.message)
+  })
+  const shot = async (name: string) =>
+    page.screenshot({ path: '../artifacts/' + name + '.png', animations: 'allow' })
+  await page.goto('/')
+  await page.getByRole('button', { name: '进入小小宇宙' }).waitFor()
+  await page.waitForLoadState('networkidle')
+  await shot('home')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await shot('mobile')
+  await page.setViewportSize({ width: 1440, height: 940 })
+  await page.getByRole('button', { name: '进入小小宇宙' }).click()
+  await page.getByRole('button', { name: '打开海底的来信' }).click()
+  await page.getByRole('button', { name: '法则小岛' }).click()
+  await page.getByText('法则之书', { exact: true }).waitFor()
+  await page.waitForLoadState('networkidle')
+  await shot('world')
+  await page.getByRole('button', { name: '暂停' }).click()
+  await page.getByRole('button', { name: '新法则', exact: true }).click()
+  await shot('book')
+  await page.getByRole('button', { name: '写入法则书' }).click()
+  await page.getByText('缩小一点', { exact: true }).waitFor()
+  await page.getByRole('button', { name: '画伙伴' }).click()
+  await expect(page.getByLabel('生命画板')).toBeVisible()
+  await shot('draw')
+  await page.keyboard.press('Escape')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: '合上法则书' }).click()
+  await shot('world-mobile')
+  expect(errors).toEqual([])
+})

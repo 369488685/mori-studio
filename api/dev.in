@@ -1,0 +1,5 @@
+-r requirements.in
+pytest>=8,<10
+pytest-asyncio>=1,<2
+ruff>=0.12
+pillow>=11

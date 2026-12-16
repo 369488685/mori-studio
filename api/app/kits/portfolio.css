@@ -1,0 +1,74 @@
+:root {
+  --paper: #fffdf8;
+  --ac: #b4553b;
+}
+.row {
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+button {
+  font-size: 14px;
+  background: transparent;
+}
+section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 18px;
+}
+.scene {
+  width: 100%;
+  aspect-ratio: 1.56;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.scene > * {
+  position: absolute;
+  border-radius: 50%;
+}
+.scene i {
+  width: 24%;
+  aspect-ratio: 1;
+  background: #fff7be;
+  top: 20%;
+  right: 22%;
+}
+.scene b,
+.scene em {
+  width: 129%;
+  height: 94%;
+  background: currentColor;
+  top: 43%;
+  left: -38%;
+  transform: rotate(10deg);
+  opacity: 0.48;
+}
+.scene em {
+  left: 0;
+  top: 57%;
+  transform: rotate(-18deg);
+  opacity: 1;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 5%;
+  background: var(--paper);
+}
+.overlay .scene {
+  width: min(80vw, 95vh);
+}
+article ~ p {
+  display: none;
+}
+
+.scene > img {
+  inset: 0;
+  border-radius: inherit;
+}

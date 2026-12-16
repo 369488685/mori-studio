@@ -1,0 +1,40 @@
+:root {
+  --paper: #fff6ef;
+  --ac: #e25744;
+  --line: #f7d3bd;
+}
+.shell {
+  text-align: center;
+  padding-top: 8vh;
+}
+.row {
+  justify-content: center;
+  margin: 30px 0;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+button {
+  font-size: 14px;
+}
+.dial {
+  border-radius: 50%;
+  width: min(80vw, 320px);
+  aspect-ratio: 1;
+  margin: auto;
+  padding: 11px;
+}
+.dial > div {
+  background: var(--panel);
+  display: grid;
+  align-content: center;
+  height: 100%;
+  border-radius: 50%;
+}
+.dial b {
+  font-size: clamp(43px, 14vw, 72px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -3px;
+}
+.dial + .row button {
+  padding: 13px 33px;
+}

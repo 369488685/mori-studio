@@ -1,0 +1,28 @@
+# Credentials, local-only configuration and generated state
+.env
+.env.*
+!.env.example
+.local/
+.cache/
+.venv/
+**/__pycache__/
+*.py[cod]
+*.sqlite*
+*.db
+*.log
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.tsbuildinfo
+node_modules/
+dist/
+playwright-report/
+test-results/
+.DS_Store
+artifacts/
+
+web/src/generated/
+
+# Local-only, billable model checks
+/scripts/check_model.py
+/scripts/verify_live.py

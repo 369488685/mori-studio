@@ -1,0 +1,73 @@
+import { test, expect, type Page } from '@playwright/test'
+const open = async (page: Page, template: string) => {
+  const api = page.request
+  const id = (await (await api.post('/api/projects', { data: { kind: 'app' } })).json()).id
+  const url = '/api/projects/' + id
+  const r = await api.post(url + '/run', { data: { base: 0, prompt: '构建模板', template } })
+  expect(await r.text()).toContain('"n": 1')
+  await page.goto('/#/app/' + id)
+  return page.frameLocator('iframe[title="应用预览"]')
+}
+test('data table, schema, validation and backup', async ({ page }) => {
+  const btn = (name: string) => page.getByRole('button', { name, exact: true })
+  const frame = await open(page, 'tasks')
+  await frame.getByPlaceholder('接下来想完成什么？').fill('采集树叶')
+  await frame.getByRole('button', { name: '＋ 添加' }).click()
+  await expect(page.getByText('数据已同步')).toBeVisible()
+  await btn('应用数据').click()
+  await expect(page.locator('.db-details')).toContainText('采集树叶')
+  await btn('接口与约束').click()
+  await expect(page.locator('.db-apis')).toContainText('tasks[].text')
+  await expect(page.locator('.db-apis')).toContainText('/api/records/tasks')
+  await page.screenshot({ path: '../artifacts/api.png' })
+  await btn('编辑与导入').click()
+  await page.getByLabel('应用数据 JSON').fill('{"tasks":[{"id":12}]}')
+  await btn('写入数据').click()
+  await btn('确认写入').click()
+  await expect(page.getByRole('alert')).toContainText('请填写')
+  const data = JSON.stringify({
+    revision: 3,
+    data: { tasks: [{ id: 101, text: '来自外部备份', done: false }] },
+  })
+  await page
+    .getByLabel('导入数据文件')
+    .setInputFiles({ name: '备份.json', mimeType: 'application/json', buffer: Buffer.from(data) })
+  await expect(page.getByLabel('应用数据 JSON')).toHaveValue(/外部备份/)
+  await btn('写入数据').click()
+  await btn('确认写入').click()
+  await expect(frame.getByText('来自外部备份')).toBeVisible()
+  await page.reload()
+  await expect(frame.getByText('来自外部备份')).toBeVisible()
+})
+test('ledger saves and filters expenses', async ({ page }) => {
+  const frame = await open(page, 'ledger')
+  await frame.getByPlaceholder('摘要').fill('乐园果汁')
+  await frame.getByPlaceholder('金额').fill('23.45')
+  await frame.getByRole('button', { name: '记一笔' }).click()
+  await expect(frame.getByText('乐园果汁')).toBeVisible()
+  await expect(page.getByText('数据已同步')).toBeVisible()
+  await page.reload()
+  await expect(frame.getByText('乐园果汁')).toBeVisible()
+  await frame.getByLabel('筛选').selectOption({ label: '收入' })
+  await expect(frame.getByText('乐园果汁')).toHaveCount(0)
+  await frame.getByLabel('筛选').selectOption({ label: '餐饮' })
+  await frame.getByRole('button', { name: '删除乐园果汁' }).click()
+  await expect(frame.getByText('乐园果汁')).toHaveCount(0)
+})
+test('timer, portfolio and game actually respond to actions', async ({ page }) => {
+  const timer = await open(page, 'timer')
+  await timer.getByRole('button', { name: '5 分钟', exact: true }).click()
+  await expect(timer.getByText('05:00')).toBeVisible()
+  await timer.getByRole('button', { name: '开始' }).click()
+  await expect(timer.getByText(/04:5/)).toBeVisible()
+  await timer.getByRole('button', { name: '暂停' }).click()
+  await timer.getByRole('button', { name: '重置' }).click()
+  await expect(timer.getByText('05:00')).toBeVisible()
+  const game = await open(page, 'game')
+  await game.getByRole('button', { name: '开始游戏' }).click()
+  await expect(game.getByText(/剩余/)).toBeVisible()
+  await expect(page.locator('.deskfoot button')).toContainText('3/3')
+  const portfolio = await open(page, 'portfolio')
+  await portfolio.getByRole('button', { name: /查看/ }).first().click()
+  await expect(portfolio.locator('h2')).toBeVisible()
+})

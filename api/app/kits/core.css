@@ -1,0 +1,130 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font-family: system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+button,
+input,
+select {
+  color: inherit;
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  transition:
+    filter 0.2s,
+    transform 0.2s;
+}
+button:hover {
+  filter: brightness(0.96);
+}
+button:active {
+  transform: scale(0.97);
+}
+button {
+  border: 0;
+  border-radius: 12px;
+  font-weight: 600;
+  padding: 10px 16px;
+  background: var(--panel);
+}
+button[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+input,
+select {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+input:focus {
+  outline: 2px solid var(--ac);
+  outline-offset: 1px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+small {
+  font-size: 13px;
+  color: var(--muted);
+}
+:root {
+  --paper: #f6f7fc;
+  --panel: #fff;
+  --text: #1e2335;
+  --muted: #6a7086;
+  --line: #e0e5eb;
+  --ac: #5b60d4;
+}
+.shell {
+  width: min(900px, 91%);
+  margin: 0 auto;
+  padding: 38px 0;
+}
+.primary {
+  color: white;
+  background: var(--ac);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.apart {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.block {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 24px;
+  border-radius: 22px;
+}
+.label {
+  letter-spacing: 3px;
+  color: var(--ac);
+  font-weight: 700;
+  font-size: 11px;
+  margin-bottom: 7px;
+}
+.sub {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 7px 0 20px;
+}
+h1 {
+  font-weight: 800;
+  font-size: clamp(26px, 5vw, 42px);
+  letter-spacing: -1.3px;
+}
+h2 {
+  font-size: 18px;
+}
+.number {
+  font-variant-numeric: tabular-nums;
+}
+button:focus-visible {
+  outline: 3px solid var(--ac);
+  outline-offset: 2px;
+}
+@media (max-width: 560px) {
+  .block {
+    padding: 17px;
+  }
+  .shell {
+    padding-top: 22px;
+  }
+}

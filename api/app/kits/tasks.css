@@ -1,0 +1,66 @@
+.shell {
+  max-width: 610px;
+  padding-top: 8vh;
+}
+form input {
+  flex: 1;
+}
+form {
+  margin: 30px 0 24px;
+}
+nav {
+  font-size: 14px;
+  margin-bottom: 15px;
+  gap: 6px !important;
+}
+nav button {
+  padding: 8px 14px;
+}
+.block {
+  padding: 6px 19px;
+}
+.item {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.item:last-of-type {
+  border: 0;
+}
+.item button {
+  color: var(--muted);
+  padding: 6px 10px;
+  font-size: 20px;
+}
+.item label {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.item input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--ac);
+  flex: none;
+}
+.done {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.item ~ p {
+  display: none;
+}
+.block p {
+  text-align: center;
+  padding: 36px;
+  color: var(--muted);
+}
+.track {
+  height: 8px;
+  border-radius: 6px;
+  background: var(--line);
+  overflow: hidden;
+}
+.track > div {
+  height: 100%;
+  background: var(--ac);
+  transition: width 0.3s;
+}

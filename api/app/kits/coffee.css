@@ -1,0 +1,92 @@
+:root {
+  --paper: #faf5ee;
+  --text: #38291e;
+  --ac: #976044;
+  --muted: #806f64;
+  --line: #ede1d6;
+}
+.menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+.menu section {
+  flex: 1;
+}
+.cup {
+  width: 62px;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: #f7ddbd;
+}
+.cup i {
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 100%;
+  background: radial-gradient(ellipse at 50% 41%, #fff0ca 23%, #cd915a 25% 45%, #814228 54%, white 56%);
+  box-shadow: 2px 5px 9px #572e1833;
+}
+.cup1 {
+  background: #e7c5a5;
+}
+.cup1 i {
+  background: radial-gradient(#793922, #4a261c 57%, white 60%);
+}
+.cup2 {
+  background: #e6ebd7;
+}
+.cup2 i {
+  background: radial-gradient(#faffcf, #a2b85f 46%, #719550 55%, white 58%);
+}
+.cup3 {
+  background: #f5cca0;
+}
+.cup3 i {
+  border-radius: 60% 40%;
+  background: repeating-linear-gradient(60deg, #af5b20, #ed973a 22%, #ffd990 27%);
+}
+.menu button {
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 21px;
+}
+.menu strong {
+  display: block;
+  color: var(--ac);
+  margin-top: 6px;
+}
+.adjust {
+  gap: 7px;
+}
+.adjust button:first-child {
+  background: var(--paper);
+}
+.bill {
+  margin-top: 20px;
+}
+.billline {
+  border-top: 1px dashed var(--line);
+  padding: 16px 0;
+}
+.off {
+  color: var(--ac);
+}
+footer {
+  padding-top: 16px;
+}
+.bill p {
+  margin-top: 14px;
+  color: var(--ac);
+}
+@media (max-width: 750px) {
+  .menu {
+    grid-template-columns: 1fr;
+  }
+  .cup {
+    width: 49px;
+  }
+}
