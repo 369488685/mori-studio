@@ -60,7 +60,7 @@ export async function makeCard(
     ctx.drawImage(img, x - width / 2, y - height / 2, width, height)
   }
   const [logo, island, star, hero, cloud] = await Promise.all(
-    ['/mori.svg', '/art/island.webp', '/art/star.webp', portrait, '/art/puff.webp'].map(pic),
+    ['./mori.svg', './art/island.webp', './art/star.webp', portrait, './art/puff.webp'].map(pic),
   )
   const title = { door: '怎样才能进家门？', rain: '这场雨会再来吗？', custom: '我的法则会做什么？' }[kind]
   const hit = pair[1].find(s => s.hits > 0)

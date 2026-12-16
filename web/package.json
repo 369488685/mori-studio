@@ -8,7 +8,8 @@
     "build": "node prepare.mjs && tsc --noEmit && vite build",
     "test": "vitest run src",
     "preview": "vite preview",
-    "e2e": "node prepare.mjs && vite build --outDir ../.local/test-dist --emptyOutDir && playwright test"
+    "e2e": "node prepare.mjs && vite build --outDir ../.local/test-dist --emptyOutDir && playwright test",
+    "build:pages": "node prepare.mjs && tsc --noEmit && vite build --mode pages --base ./ --outDir ../.local/pages/mori-studio --emptyOutDir"
   },
   "dependencies": {
     "@babel/parser": "^7.29.2",
@@ -18,11 +19,16 @@
     "@fontsource-variable/nunito": "^5.2.5",
     "@radix-ui/react-dialog": "^1.1.6",
     "@uiw/react-codemirror": "^4.23.0",
+    "ajv": "8.18.0",
+    "diff": "8.0.3",
     "esbuild": "^0.25.10",
     "fflate": "^0.8.2",
+    "idb": "8.0.3",
     "lucide-react": "^0.545.0",
+    "papaparse": "5.5.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "sucrase": "3.35.0",
     "zustand": "^5.0.6"
   },
   "devDependencies": {
@@ -36,6 +42,12 @@
     "tailwindcss": "^4.1.12",
     "typescript": "~5.9.3",
     "vite": "^7.1.7",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "@types/papaparse": "5.5.2"
+  },
+  "overrides": {
+    "sucrase": {
+      "glob": "15.0.5"
+    }
   }
 }

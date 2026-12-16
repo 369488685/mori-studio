@@ -15,6 +15,7 @@ export function Share({
   world?: boolean
   disabled?: boolean
 }) {
+  if (import.meta.env.MODE === 'pages') return null
   const [open, toggle] = useState(false)
   const [value, change] = useState<Sharing | null>(null)
   const [busy, set] = useState(false)

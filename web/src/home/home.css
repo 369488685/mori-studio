@@ -1526,6 +1526,6 @@
   left: 36%;
   filter: drop-shadow(2px 5px 6px #30245a42);
 }
-.cover-picturebook img[src='/mori.svg']:first-child {
+.cover-picturebook img[src$='/mori.svg']:first-child {
   opacity: 0.07;
 }

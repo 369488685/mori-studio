@@ -72,11 +72,11 @@ export function CardArt({ id }: { id: string }) {
     return (
       <div aria-hidden className="cover cover-picturebook">
         {id === 'set-paper' ? (
-          <img alt="" src="/mori.svg" />
+          <img alt="" src="./mori.svg" />
         ) : (
-          <img alt="" src={id === 'set-dream' ? planet(1444) : '/art/' + id + '.webp'} />
+          <img alt="" src={id === 'set-dream' ? planet(1444) : './art/' + id + '.webp'} />
         )}
-        <img alt="" src="/art/momo.webp" />
+        <img alt="" src="./art/momo.webp" />
       </div>
     )
   const art: Record<string, React.ReactNode> = {
@@ -89,7 +89,7 @@ export function CardArt({ id }: { id: string }) {
           Coffee<span>.</span>
         </div>
         <i className="mini-line">EXPLORE MENU　→</i>
-        <img alt="" src="/art/coffee.webp" />
+        <img alt="" src="./art/coffee.webp" />
       </>
     ),
     ledger: (
@@ -124,7 +124,7 @@ export function CardArt({ id }: { id: string }) {
         <span>接住星星</span>
         <i>▶　开始游戏</i>
         {Array.from({ length: 5 }, (_, i) => (
-          <img key={i} alt="" className={'glowstar sg' + i} src="/art/star.webp" />
+          <img key={i} alt="" className={'glowstar sg' + i} src="./art/star.webp" />
         ))}
         <div className="pixelhill" />
       </>
@@ -174,7 +174,7 @@ export function CardArt({ id }: { id: string }) {
     ),
     timer: (
       <>
-        <img src="/art/clock.webp" alt="" />
+        <img src="./art/clock.webp" alt="" />
         <b>
           Focus<small>放慢一点</small>
         </b>
@@ -191,7 +191,7 @@ export function CardArt({ id }: { id: string }) {
             </div>
           ))}
         </div>
-        <img src="/art/flowers.webp" alt="" />
+        <img src="./art/flowers.webp" alt="" />
       </>
     ),
     data: (
@@ -209,8 +209,8 @@ export function CardArt({ id }: { id: string }) {
     ),
     island: (
       <>
-        <img alt="" src="/art/island.webp" />
-        <img alt="" src="/art/momo.webp" />
+        <img alt="" src="./art/island.webp" />
+        <img alt="" src="./art/momo.webp" />
       </>
     ),
   }
@@ -218,7 +218,7 @@ export function CardArt({ id }: { id: string }) {
     <div aria-hidden className={'cover cover-' + (art[id] ? id : 'abstract')}>
       {art[id] || (
         <>
-          <img alt="" src="/mori.svg" />
+          <img alt="" src="./mori.svg" />
           <b>Mori Studio</b>
         </>
       )}

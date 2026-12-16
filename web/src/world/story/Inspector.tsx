@@ -126,7 +126,7 @@ function Plot({ story, pos, actors, update, cast, write, addBranch, drawItem }: 
   return (
     <div className="edit-fields">
       <button className="cast-row" onClick={cast}>
-        <img src={hero.image || '/art/momo.webp'} alt="" />
+        <img src={hero.image || './art/momo.webp'} alt="" />
         <span>
           <small>这一幕的主角</small>
           <b>{hero.name}</b>

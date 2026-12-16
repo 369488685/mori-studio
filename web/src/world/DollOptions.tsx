@@ -21,7 +21,7 @@ export function DollOptions({ recipe, change, picture, original, sketch, scene }
         {scene ? (
           <Backdrop still scene={scene} />
         ) : (
-          <img className="doll-place" src="/art/set-forest.webp" alt="" />
+          <img className="doll-place" src="./art/set-forest.webp" alt="" />
         )}
         <span className="doll-shadow" />
         <img className="made-doll" src={picture} alt="舞台上的玩偶" />
@@ -40,7 +40,7 @@ export function DollOptions({ recipe, change, picture, original, sketch, scene }
               title={shapes[k]}
               onClick={() => change({ kind: k })}
             >
-              <img src={k === 'free' ? original : '/art/' + k + '.webp'} alt="" />
+              <img src={k === 'free' ? original : './art/' + k + '.webp'} alt="" />
               {k === 'free' ? '自创' : shapes[k]}
             </button>
           ))}

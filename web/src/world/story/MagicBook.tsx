@@ -62,7 +62,7 @@ export function MagicBook({
       </div>
       {list.length === 0 && (
         <div className="spell-pitch">
-          <img src="/art/star.webp" alt="" />
+          <img src="./art/star.webp" alt="" />
           <b>当……就……</b>
           <p>每个道具都可以有秘密。拼一条法则，看看舞台怎么变。</p>
         </div>

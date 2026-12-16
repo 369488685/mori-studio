@@ -40,7 +40,7 @@ export async function exportIsland(title: string, world: WorldData) {
       ]
   await Promise.all(
     assets.map(async name => {
-      const r = await fetch('/art/' + name + '.webp')
+      const r = await fetch('./art/' + name + '.webp')
       if (!r.ok) throw Error('部分场景素材无法载入。')
       const buf = new Uint8Array(await r.arrayBuffer())
       let str = ''

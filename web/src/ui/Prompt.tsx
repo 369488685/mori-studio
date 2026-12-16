@@ -33,7 +33,8 @@ type PromptProps = {
   startCloud?: boolean
   docs?: boolean
 }
-export const accept = '.pdf,.csv,.xlsx,.txt,.md,.json'
+export const accept =
+  import.meta.env.MODE === 'pages' ? '.csv,.txt,.md,.json' : '.pdf,.csv,.xlsx,.txt,.md,.json'
 export default function Prompt({
   value,
   set,
@@ -78,7 +79,11 @@ export default function Prompt({
       return
     }
     if (!accept.split(',').some(s => f.name.toLowerCase().endsWith(s))) {
-      notify('支持文档、CSV、XLSX 和文字型 PDF')
+      notify(
+        import.meta.env.MODE === 'pages'
+          ? '浏览器版支持 CSV、JSON、TXT、Markdown'
+          : '支持文档、CSV、XLSX 和文字型 PDF',
+      )
       return
     }
     if (onFile) onFile(f)
@@ -284,7 +289,7 @@ export default function Prompt({
               >
                 <Sparkles size={16} />
                 <span>
-                  {status.model || '未连接大模型'}
+                  {status.model || (import.meta.env.MODE === 'pages' ? '自由生成 · 自托管版' : '未连接大模型')}
                   <small>{status.model ? '根据需求生成和改写 React 应用' : '请在服务端配置模型'}</small>
                 </span>
                 {cloud && <Check size={16} />}

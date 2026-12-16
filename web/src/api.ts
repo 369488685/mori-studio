@@ -1,5 +1,9 @@
 import type { Signal, Task, Info, Full } from './types'
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (import.meta.env.MODE === 'pages') {
+    const { handle } = await import('./pages/workspace')
+    return (await handle(path, init)) as T
+  }
   let response: Response
   try {
     response = await fetch('/api' + path, { ...init, credentials: 'same-origin' })
@@ -41,6 +45,10 @@ export async function run(
   receive: (sig: Signal) => void,
   follow?: string,
 ) {
+  if (import.meta.env.MODE === 'pages') {
+    const { generate } = await import('./pages/workspace')
+    return generate(id, base, task, signal, receive)
+  }
   const path = pathFor(id) + (follow ? '/runs/' + follow : '/run')
   const r = await request<Response>(path, {
     method: follow ? 'GET' : 'POST',

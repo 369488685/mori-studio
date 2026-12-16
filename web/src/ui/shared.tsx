@@ -20,7 +20,7 @@ export function IconButton({
 export function Brand({ mini = false }: { mini?: boolean }) {
   return (
     <a href="#/" aria-label="Mori 创作台" className="brand">
-      <img alt="" src="/mori.svg" />
+      <img alt="" src="./mori.svg" />
       {!mini && <strong>Mori</strong>}
     </a>
   )
@@ -144,6 +144,7 @@ type Recognition = {
   onend: () => void
 }
 export function Speech({ accept }: { accept: (s: string) => void }) {
+  if (import.meta.env.MODE === 'pages') return null
   const rec = useRef<Recognition | null>(null)
   const [on, setOn] = useState(false)
   const [tip, setTip] = useState(false)

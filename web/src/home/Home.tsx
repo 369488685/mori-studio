@@ -47,17 +47,17 @@ function HomeIsland() {
           opacity=".6"
         />
       </svg>
-      <img className="tiny-cloud cloud1" src="/art/puff.webp" alt="" />
-      <img className="tiny-cloud cloud2" src="/art/puff.webp" alt="" />
-      <img className="tiny-cloud cloud3" src="/art/puff.webp" alt="" />
+      <img className="tiny-cloud cloud1" src="./art/puff.webp" alt="" />
+      <img className="tiny-cloud cloud2" src="./art/puff.webp" alt="" />
+      <img className="tiny-cloud cloud3" src="./art/puff.webp" alt="" />
       <div className="isle-art">
-        <img alt="" className="main-isle" src="/art/island.webp" />
+        <img alt="" className="main-isle" src="./art/island.webp" />
         <span className="hero-shadow" />
-        <img alt="" className="hero-bunny" src="/art/momo.webp" />
-        <img className="float-candy" alt="" src="/art/candy.webp" />
-        <img className="float-star fs1" alt="" src="/art/star.webp" />
-        <img className="float-star fs2" alt="" src="/art/star.webp" />
-        <img className="float-star fs3" alt="" src="/art/star.webp" />
+        <img alt="" className="hero-bunny" src="./art/momo.webp" />
+        <img className="float-candy" alt="" src="./art/candy.webp" />
+        <img className="float-star fs1" alt="" src="./art/star.webp" />
+        <img className="float-star fs2" alt="" src="./art/star.webp" />
+        <img className="float-star fs3" alt="" src="./art/star.webp" />
       </div>
       <span className="world-link">
         <span className="orbit-icon">
@@ -73,7 +73,7 @@ export function Guide() {
   return (
     <Modal title="在 Mori 开始创作" cls="guide" close={() => help(false)}>
       <div className="vision">
-        <img src="/art/momo.webp" alt="" />
+        <img src="./art/momo.webp" alt="" />
         <h3>当孩子说「吃到糖就变大」</h3>
         <p>他已经写下了第一个条件判断。让每个孩子在玩耍中，完成一次真正的软件开发。</p>
       </div>
@@ -100,7 +100,9 @@ export function Guide() {
         <div>
           <b>你的作品保存在这里</b>
           <p>
-            无需注册，作品由这个浏览器的凭证访问。清除 Cookie 或换设备后无法直接找回，请及时导出。
+            {import.meta.env.MODE === 'pages'
+              ? '作品只保存在当前浏览器，清除站点数据或换设备前请先导出。分享给朋友可使用离线网页。'
+              : '无需注册，作品由这个浏览器的凭证访问。清除 Cookie 或换设备后无法直接找回，请及时导出。'}
             {status.model
               ? '使用云端模型时会发送需求、代码、记忆和相关资料片段。请使用虚构的数据。'
               : '本地创作支持七种应用和故事编排、小岛法则。'}
@@ -187,14 +189,14 @@ export function Home({ section }: { section: string }) {
               refresh()
             }}
           >
-            <img alt="" src="/art/momo.webp" />
+            <img alt="" src="./art/momo.webp" />
           </button>
         </div>
       </header>
       {replay && (
         <Modal title="两轮对话，做好一个点单应用" close={() => showReplay(false)} cls="replay-sheet">
           <div className="latte-shot">
-            <img src="/art/coffee.webp" alt="" />
+            <img src="./art/coffee.webp" alt="" />
             <div>
               <b>云间咖啡</b>
               <span>gpt-6.3-astra · 生成记录</span>
@@ -215,7 +217,8 @@ export function Home({ section }: { section: string }) {
             </div>
           </div>
           <p className="hint">
-            这是保存的两轮模型输出。打开后将重新编译并创建你的独立副本，不调用模型。之后可切换到模型继续创作。
+            这是保存的两轮模型输出。打开后将重新编译并创建你的独立副本，不调用模型。
+            {import.meta.env.MODE === 'pages' ? '可以直接修改代码和样式。' : '之后可切换到模型继续创作。'}
           </p>
           <div className="modal-buttons">
             <button className="primary" disabled={loading || !ready || offline} onClick={demo}>
@@ -227,7 +230,7 @@ export function Home({ section }: { section: string }) {
       {account && (
         <Modal title="访客工作区" close={() => setAccount(false)}>
           <div className="workspace-overview">
-            <img src="/art/momo.webp" alt="" />
+            <img src="./art/momo.webp" alt="" />
             <div>
               <h3>我的创作空间</h3>
               <p>
@@ -236,6 +239,15 @@ export function Home({ section }: { section: string }) {
             </div>
           </div>
           <p className="hint">作品与当前浏览器关联。清除站点数据前，请先导出重要作品。</p>
+          {import.meta.env.MODE === 'pages' && (
+            <p className="hint">
+              当前使用本地规则和浏览器存储。自由生成、跨设备分享和外部检索需运行
+              <a href="https://github.com/369488685/mori-studio" target="_blank" rel="noreferrer">
+                完整源码
+              </a>
+              并配置服务。
+            </p>
+          )}
           <div className="details-line">
             <span>生成方式</span>
             <strong>{status.model || '本地创作'}</strong>
@@ -280,7 +292,8 @@ export function Home({ section }: { section: string }) {
       )}
       {offline && (
         <div className="offline">
-          暂时连不上服务 <button onClick={() => refresh()}>重新连接</button>
+          {import.meta.env.MODE === 'pages' ? '请允许浏览器保存网站数据，然后重试。' : '暂时连不上服务'}{' '}
+          <button onClick={() => refresh()}>重新连接</button>
         </div>
       )}
       {isHome && (
@@ -298,7 +311,11 @@ export function Home({ section }: { section: string }) {
                 </span>
                 什么？
               </h1>
-              <p>用一句话生成应用，或把自己的画变成动画和游戏。</p>
+              <p>
+                {import.meta.env.MODE === 'pages'
+                  ? '浏览器体验版 · 本地生成，作品保存在这台设备。'
+                  : '用一句话生成应用，或把自己的画变成动画和游戏。'}
+              </p>
               <Prompt
                 home
                 value={value}
@@ -375,11 +392,11 @@ export function Home({ section }: { section: string }) {
                 </button>
               </div>
               <div className="story">
-                <img src="/art/fish.webp" alt="小鱼" />
+                <img src="./art/fish.webp" alt="小鱼" />
                 <span>→</span>
-                <img src="/art/pearl.webp" alt="珍珠" />
+                <img src="./art/pearl.webp" alt="珍珠" />
                 <span>→</span>
-                <img src="/art/rocket.webp" alt="坐上火箭" />
+                <img src="./art/rocket.webp" alt="坐上火箭" />
               </div>
             </div>
           </>

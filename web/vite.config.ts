@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // No environment-sourced browser variables are needed for either build.
+  envDir: false,
   server: {
     host: '127.0.0.1',
     port: 5173,

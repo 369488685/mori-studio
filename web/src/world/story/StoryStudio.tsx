@@ -71,7 +71,7 @@ type Panel =
   | ''
 type Intent = 'new' | 'append' | 'revise'
 type Props = { initial: Full<WorldData>; preview: number; load: (n?: number) => Promise<void> }
-const asset = (a: Thing) => a.image || '/art/momo.webp'
+const asset = (a: Thing) => a.image || './art/momo.webp'
 export function StoryStudio({ initial, preview, load }: Props) {
   const { book, info, state, problem, record, flush, undo, redo, canUndo, canRedo, rename, discard } =
     useJournal(initial, preview)
@@ -365,7 +365,7 @@ export function StoryStudio({ initial, preview, load }: Props) {
         >
           <ArrowLeft size={20} />
         </IconButton>
-        <img src="/mori.svg" width={32} alt="Mori" />
+        <img src="./mori.svg" width={32} alt="Mori" />
         <ProjectName p={info} onSave={rename} />
         <small className="save-badge" role="status">
           {readOnly ? (
@@ -753,7 +753,7 @@ export function StoryStudio({ initial, preview, load }: Props) {
                 ? undefined
                 : s.place === 'dream'
                   ? planet(s.terrain ?? s.seed, s.biome)
-                  : '/art/set-' + s.place + '.webp',
+                  : './art/set-' + s.place + '.webp',
           }}
           label="放到舞台上"
           apply={a => {

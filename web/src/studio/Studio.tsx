@@ -413,7 +413,7 @@ export default function Studio({ id }: { id: string }) {
         <aside className="comm">
           <div className="rail-head">
             <div className="agent-dot">
-              <img src="/mori.svg" alt="" />
+              <img src="./mori.svg" alt="" />
             </div>
             <strong>Mori 助手</strong>
             <div className="grow" />
@@ -424,7 +424,7 @@ export default function Studio({ id }: { id: string }) {
           <div className="scroll-chat" ref={scroll}>
             {!p.current && !task && (
               <div className="begin-chat">
-                <img src="/mori.svg" alt="" />
+                <img src="./mori.svg" alt="" />
                 <b>我们一起做点什么？</b>
                 <p>你可以描述想法，也可以先上传一份资料。我会把计划、代码和检查结果留在这里。</p>
                 <button
@@ -439,7 +439,7 @@ export default function Studio({ id }: { id: string }) {
               <div key={v.n} className="exchange">
                 <div className="user-bubble">{v.message}</div>
                 <div className="bot-line">
-                  <img src="/mori.svg" alt="" />
+                  <img src="./mori.svg" alt="" />
                   <strong>Mori</strong>
                   <span>
                     {v.origin === 'local'
@@ -478,7 +478,7 @@ export default function Studio({ id }: { id: string }) {
               <div className="exchange">
                 <div className="user-bubble">{task.prompt}</div>
                 <div className="bot-line">
-                  <img src="/mori.svg" alt="" />
+                  <img src="./mori.svg" alt="" />
                   <strong>Mori</strong>
                   <span>{busy ? '正在处理 · 可以离开页面' : plan ? '计划待确认' : '任务结束'}</span>
                 </div>
@@ -709,7 +709,7 @@ export default function Studio({ id }: { id: string }) {
           ) : (
             <div className="blank">
               <div className={'waiting ' + (busy ? 'pulsing' : '')}>
-                <img alt="" src="/mori.svg" />
+                <img alt="" src="./mori.svg" />
               </div>
               <h2>
                 {busy

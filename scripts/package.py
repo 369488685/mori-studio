@@ -14,7 +14,7 @@ FILES = (
     """
 .env.example .gitignore .dockerignore .prettierrc .prettierignore alembic.ini
 pyproject.toml Dockerfile compose.yaml compose.configured.yaml 启动Mori.command
-面试演示.command scripts/interview.py
+面试演示.command scripts/interview.py scripts/pages.py
 README.md api/__init__.py api/dev.in api/requirements.in api/requirements.txt
 api/app/*.py api/app/runtime/*.py api/app/kits/*.jsx api/app/kits/*.css
 api/app/examples/latte-v?.json api/migrations/env.py api/migrations/script.py.mako
@@ -23,7 +23,7 @@ scripts/serve.sh scripts/setup.sh scripts/container.sh scripts/postgres.sh
 scripts/verify_story.py scripts/test_server.py scripts/package.py scripts/verify_release.py
 web/package.json web/package-lock.json web/index.html web/tsconfig.json web/*.ts web/prepare.mjs
 web/src/**/*.css web/src/**/*.tsx web/src/**/*.ts web/src/**/*.jsx web/src/**/*.mjs
-web/e2e/*.spec.ts web/public/*.svg web/public/art/*.webp
+web/e2e/*.spec.ts web/pages-tests/*.spec.ts web/public/*.svg web/public/art/*.webp
 docs/*.md docs/images/*.webp docs/samples/*.csv docs/samples/*.md
 """
 ).split()

@@ -191,8 +191,14 @@ export function Memory({
         </button>
         {p.documents.length > 0 && <FindSources project={p.id} key={p.documents.map(d => d.id).join('-')} />}
         <p className="hint">
-          单份最多 3 MB，提取前 6 万字。PDF 取前 25 页，Excel 读取当前工作表前 501
-          行。资料变动即时保存。本地检索不联网。云端创作会发送需求、记忆、已有源码和初始值，开启引用时还会发送资料片段。请勿使用敏感信息。
+          {import.meta.env.MODE === 'pages' ? (
+            '可导入 CSV、JSON、TXT 和 Markdown。单份最多 3 MB，读取前 6 万字，内容仅保存在这个浏览器。请使用虚构数据。'
+          ) : (
+            <>
+              单份最多 3 MB，提取前 6 万字。PDF 取前 25 页，Excel 读取当前工作表前 501
+              行。资料变动即时保存。本地检索不联网。云端创作会发送需求、记忆、已有源码和初始值，开启引用时还会发送资料片段。请勿使用敏感信息。
+            </>
+          )}
         </p>
       </div>
       <div className="modal-buttons">

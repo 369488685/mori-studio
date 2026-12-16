@@ -511,7 +511,7 @@ export default function World({ id }: { id: string }) {
       <div className="base-zone">
         {!decor && (
           <div className="fairy glass" role="status" aria-live="polite">
-            <img src="/mori.svg" alt="Mori" />
+            <img src="./mori.svg" alt="Mori" />
             <span>{message}</span>
             <button aria-label="打开探索提示" onClick={() => set('help')}>
               ?

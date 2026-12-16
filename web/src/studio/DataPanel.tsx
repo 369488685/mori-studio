@@ -114,7 +114,8 @@ export function DataPanel({
     <Modal title="应用数据" cls="db-modal" close={close}>
       <div className="db-top">
         <span>
-          <Database size={15} /> SQLite · 修订 {current?.revision ?? '…'}
+          <Database size={15} /> {import.meta.env.MODE === 'pages' ? 'IndexedDB' : 'SQLite'} · 修订{' '}
+          {current?.revision ?? '…'}
         </span>
         <span>
           <Lock size={13} />

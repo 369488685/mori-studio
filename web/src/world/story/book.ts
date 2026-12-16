@@ -39,7 +39,7 @@ export async function readBook(file: File) {
     !Array.isArray(doc.world.story?.scenes)
   )
     throw Error('未找到完整的绘本，请选择故事工坊导出的 .mori.json 文件。')
-  // The server validates every field before the new project can be opened.
+  // The active storage adapter validates the book before opening the new project.
   return { title: doc.title.slice(0, 60), world: doc.world as WorldData }
 }
 export function createBook(title: string, world: WorldData, template = 'book') {

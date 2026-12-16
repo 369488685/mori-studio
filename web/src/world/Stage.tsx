@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Simulator, type Thing, type FX, onLand, isActor } from './engine'
 export type Pictures = Record<string, string>
 export function art(id: string, pics?: Pictures) {
-  return pics?.[id] || '/art/' + id + '.webp'
+  return pics?.[id] || './art/' + id + '.webp'
 }
 function Effect({ fx, sim, pics, eat }: { fx: FX; sim: Simulator; pics?: Pictures; eat: (f: FX) => void }) {
   const { t, type, x, y } = fx

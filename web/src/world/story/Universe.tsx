@@ -159,8 +159,8 @@ export default function Universe() {
       <main>
         <section className="universe-intro">
           <div className="universe-picture" aria-hidden>
-            <img src="/art/puff.webp" className="uni-cloud" alt="" />
-            <img src="/art/planet.webp" className="uni-planet" alt="" />
+            <img src="./art/puff.webp" className="uni-cloud" alt="" />
+            <img src="./art/planet.webp" className="uni-planet" alt="" />
             <svg viewBox="0 0 540 220" fill="none">
               <path
                 d="M10 191 C-2 90 260 30 322 117 C371 185 190 161 285 85 Q370 24 532 55"
@@ -170,9 +170,9 @@ export default function Universe() {
                 strokeLinecap="round"
               />
             </svg>
-            <img src="/art/rocket.webp" className="uni-rocket" alt="" />
-            <img src="/art/star.webp" className="uni-star" alt="" />
-            <img src="/art/star.webp" className="uni-star little" alt="" />
+            <img src="./art/rocket.webp" className="uni-rocket" alt="" />
+            <img src="./art/star.webp" className="uni-star" alt="" />
+            <img src="./art/star.webp" className="uni-star little" alt="" />
           </div>
           <div className="uni-welcome">
             <strong>
@@ -214,9 +214,9 @@ export default function Universe() {
             {tales.map(({ id, label, small, bg, art, tag }) => (
               <button key={id} aria-label={'打开' + label} disabled={disabled} onClick={() => start(id)}>
                 <span className={'uni-cover uni-' + id}>
-                  <img alt="" src={'/art/' + bg + '.webp'} />
-                  <img alt="" src={'/art/' + art + '.webp'} />
-                  {id === 'duet' && <img className="duet-cover-hero" src="/art/kitten.webp" alt="" />}
+                  <img alt="" src={'./art/' + bg + '.webp'} />
+                  <img alt="" src={'./art/' + art + '.webp'} />
+                  {id === 'duet' && <img className="duet-cover-hero" src="./art/kitten.webp" alt="" />}
                   <em>{tag}</em>
                 </span>
                 <span className="uni-title">
