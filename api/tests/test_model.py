@@ -93,6 +93,22 @@ async def test_simultaneous_model_attempts(synthetic, monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_stage_deadline_releases_model_slot(synthetic, monkeypatch):
+    async def stalled(*args, **kwargs):
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(llm, "ask_provider", stalled)
+    with pytest.raises(llm.ModelError, match="这一阶段"):
+        await llm.ask("设计", "测试", timeout=0.01)
+
+    async def provider(*args, **kwargs):
+        return {"ok": True}
+
+    monkeypatch.setattr(llm, "ask_provider", provider)
+    assert await llm.ask("修复", "测试") == {"ok": True}
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("protocol", ["chat", "responses"])
 @pytest.mark.parametrize("stream", [True, False])
 async def test_model_protocols_use_isolated_transports(synthetic, monkeypatch, protocol, stream):

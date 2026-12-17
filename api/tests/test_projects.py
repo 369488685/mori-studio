@@ -3,8 +3,11 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
+from api.app import agent
+from api.app.config import settings
 from api.app.creation import KITS
 from api.app.jobs import active
+from api.app.llm import ModelOutputError
 from api.app.main import app
 
 
@@ -82,6 +85,50 @@ def test_data_and_versions(client):
     payload["jsx"] = "function App() { return <p>; }"
     assert client.post(p + "/edit", json={"code": payload, "base": 3}).status_code == 422
     assert client.get(p).json()["current"] == 3
+
+
+@pytest.mark.parametrize("incomplete", [False, True])
+def test_agent_repairs_and_saves_generated_draft(client, monkeypatch, incomplete):
+    monkeypatch.setattr(settings(), "llm_base_url", "https://model.invalid")
+    monkeypatch.setattr(settings(), "llm_api_key", "synthetic")
+    valid_jsx = "function App() { return <main>产品目录</main>; }"
+    calls = []
+
+    async def ask(system, user, *, timeout, progress, **kwargs):
+        assert timeout == agent.CODE_STAGE_TIMEOUT
+        ctx = json.loads(user)
+        calls.append(ctx)
+        progress(240)
+        if len(calls) == 1:
+            if incomplete:
+                raise ModelOutputError("模型没有返回完整的结构化结果")
+            return {
+                "name": "产品网站",
+                "summary": "生成网站",
+                "jsx": "function App() {",
+                "css": "main {color: navy}",
+            }
+        assert "validation_error" in ctx
+        if incomplete:
+            assert "failed_attempt" not in ctx
+            return {
+                "name": "产品网站",
+                "summary": "生成网站",
+                "jsx": valid_jsx,
+                "css": "main {color: navy}",
+            }
+        assert "failed_attempt" in ctx
+        return {"jsx": valid_jsx}
+
+    monkeypatch.setattr(agent, "ask", ask)
+    path = create(client)
+    events = run(client, path, prompt="制作产品目录", cloud=True, approved=["显示产品"])
+    assert events[-1] == {"type": "done", "n": 1}, events
+    assert len(calls) == 2
+    assert any(e.get("key") == "repair" and e.get("done") for e in events)
+    payload = client.get(path).json()["payload"]
+    assert payload["jsx"] == valid_jsx
+    assert payload["css"] == "main {color: navy}"
 
 
 def test_plan_pending_and_failure(client):

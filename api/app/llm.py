@@ -21,6 +21,10 @@ class ModelInterrupted(ModelError):
     pass
 
 
+class ModelOutputError(ModelError):
+    pass
+
+
 slots = BoundedSemaphore(settings().mori_model_concurrency)
 
 
@@ -54,21 +58,25 @@ def reserve():
             raise ModelError("今天的模型请求已到上限。请使用本地创作。")
 
 
-async def ask(system: str, user: str, *, limit=5500, progress=None) -> dict:
+async def ask(
+    system: str, user: str, *, limit=5500, progress=None, timeout: float | None = None
+) -> dict:
     if not settings().online:
         raise ModelError("没有配置模型，请使用本地创作。")
     if not slots.acquire(blocking=False):
         raise ModelError("模型在忙，请稍后重试。")
     try:
-        reserve()
-        try:
-            return await ask_provider(system, user, limit=limit, progress=progress)
-        except ModelInterrupted:
-            # No output is applied while the model is streaming. Retrying an
-            # interrupted response is safe, but it can use another paid request.
-            await asyncio.sleep(0.8)
+        async with asyncio.timeout(timeout):
             reserve()
-        return await ask_provider(system, user, limit=limit, progress=progress)
+            try:
+                return await ask_provider(system, user, limit=limit, progress=progress)
+            except ModelInterrupted:
+                # The retry shares this stage's deadline and reserves its own model request.
+                await asyncio.sleep(0.8)
+                reserve()
+            return await ask_provider(system, user, limit=limit, progress=progress)
+    except TimeoutError:
+        raise ModelError("这一阶段的模型响应超时。已有版本已保留，可以稍后重试。") from None
     finally:
         slots.release()
 
@@ -150,4 +158,4 @@ async def ask_provider(system: str, user: str, *, limit=5500, progress=None) -> 
     except httpx.HTTPError:
         raise ModelError("模型连接失败，请检查网络或切换到本地创作。") from None
     except (ValueError, TypeError, KeyError, IndexError, AttributeError):
-        raise ModelError("模型没有返回完整的结构化结果，请重试。") from None
+        raise ModelOutputError("模型没有返回完整的结构化结果，请重试。") from None

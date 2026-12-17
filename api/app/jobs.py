@@ -116,7 +116,9 @@ class Job:
                         "emit": self.emit,
                     }
                 ),
-                timeout=360,
+                # Individual model stages have their own deadlines. Keep a
+                # separate watchdog for the entire job, including non-model work.
+                timeout=1800 if info.cloud else 60,
             )
             if self.stop:
                 raise asyncio.CancelledError
@@ -151,7 +153,7 @@ class Job:
         except HTTPException as e:
             failure = str(e.detail)
         except TimeoutError:
-            failure = "这次构建超时，请缩短描述后重试。"
+            failure = "构建已达到最长等待时间。已有版本已保留，可以稍后重试。"
         except Exception as e:
             logger.warning("Run %s failed: %s", self.id, type(e).__name__)
             failure = "构建失败。未覆盖上个版本，可以重试。"

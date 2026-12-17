@@ -24,14 +24,15 @@ async def test_repair_and_peer_review(monkeypatch):
             return {"items": ["保留字段 cart"]}
         if instruction == agent.BUILD:
             assert json.loads(body)["engineering_notes"] == ["保留字段 cart"]
-            if seen.count(agent.BUILD) == 1:
-                return {
-                    "jsx": "function App(){return <p> }",
-                    "name": "错误格式",
-                    "summary": "故意制造一次失败",
-                }
-            assert "compile_error" in json.loads(body)
-            return local_kit("coffee", "咖啡点单", None, []).model_dump()
+            return {
+                **local_kit("coffee", "咖啡点单", None, []).model_dump(),
+                "jsx": "function App(){return <p> }",
+            }
+        if instruction.endswith(agent.REPAIR):
+            context = json.loads(body)
+            assert context["validation_error"]
+            assert context["failed_attempt"]["initial"]["cart"] == {}
+            return {"jsx": local_kit("coffee", "咖啡点单", None, []).jsx}
         if instruction == agent.REVIEW:
             return {"items": ["复核重复点击和清空购物车"]}
         raise AssertionError
@@ -54,7 +55,7 @@ async def test_repair_and_peer_review(monkeypatch):
         agent.DESIGN,
         agent.ARCHITECT,
         agent.BUILD,
-        agent.BUILD,
+        agent.BUILD + "\n" + agent.REPAIR,
         agent.REVIEW,
     ]
     assert result["insights"] == ["[1] 拿铁 25 元"]
